@@ -64,6 +64,12 @@ with sync_playwright() as p:
     nxt.click(); pg.wait_for_timeout(100); ok('From the booking form' in pg.inner_text('#stage'), 'still held until the email choice is tapped')
     pg.click('button:has-text("Print only")'); pg.wait_for_timeout(100); ok('Tap an answer for every question' not in pg.inner_text('#stage'), 'hint clears once all are answered')
     answer_all()
+    # keyboard entry on the scan results screen: Tab, Shift+Tab and Enter move between boxes and keep what was typed
+    pg.locator('#stage input').first.click(); pg.keyboard.type('58'); pg.keyboard.press('Tab'); pg.keyboard.type('183'); pg.keyboard.press('Tab'); pg.keyboard.type('31.0'); pg.keyboard.press('Enter'); pg.keyboard.type('52.4')
+    pg.keyboard.press('Shift+Tab'); at = pg.evaluate("Array.prototype.indexOf.call(document.querySelectorAll('#stage input'),document.activeElement)")
+    st = pg.evaluate("window.__wd.comp.state"); ok(st.get('age')=='58' and st.get('weight')=='183' and st.get('bmi')=='31.0' and st.get('fat')=='52.4' and at==2, 'Tab, Enter and Shift+Tab move between the number boxes and keep each value (%s, box %s)' % ([st.get(k) for k in ('age','weight','bmi','fat')], at))
+    pg.locator('#stage input').nth(4).click(); pg.keyboard.type('9'); pg.evaluate("window.__wd.render()"); pg.keyboard.type('5'); pg.keyboard.press('Tab')
+    ok(pg.evaluate("window.__wd.comp.state.pct")=='95', 'a redraw in the middle of typing does not lose the text or the cursor')
     pg.evaluate("(n)=>window.__wd.comp.setState(n)", MARIA); pg.wait_for_timeout(200)
     rec = pg.evaluate("window.__v.saveRec"); ok(rec is not None, 'rules produce an outcome once answers and results are in: %s' % (rec and rec['outcome']))
     over = []

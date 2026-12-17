@@ -42,7 +42,27 @@
     for (i = 0; i < node.childNodes.length; i++) build(node.childNodes[i], scope, el);
     out.appendChild(el);
   }
-  function render() { var frag = document.createDocumentFragment(), v = vals(); window.__v = v; for (var i = 0; i < tpl.childNodes.length; i++) build(tpl.childNodes[i], v, frag); stage.replaceChildren(frag); }
+  function boxes() { return Array.prototype.slice.call(stage.querySelectorAll('input')); }
+  function render() {
+    // Redrawing must never cost the technician their place: keep the box being typed in, its text and the cursor.
+    var act = document.activeElement, idx = -1, val = '', s0 = null, s1 = null;
+    if (act && act.tagName === 'INPUT' && stage.contains(act)) { idx = boxes().indexOf(act); val = act.value; try { s0 = act.selectionStart; s1 = act.selectionEnd; } catch (e) {} }
+    var frag = document.createDocumentFragment(), v = vals(); window.__v = v;
+    for (var i = 0; i < tpl.childNodes.length; i++) build(tpl.childNodes[i], v, frag);
+    stage.replaceChildren(frag);
+    if (idx >= 0) { var n = boxes()[idx]; if (n) { n.value = val; n.focus(); try { if (s0 != null) n.setSelectionRange(s0, s1); } catch (e) {} } }
+  }
+  /* Tab and Enter move to the next box (Shift+Tab to the one before). Leaving a box saves what was typed. */
+  stage.addEventListener('keydown', function (e) {
+    var t = e.target;
+    if (!t || t.tagName !== 'INPUT' || (e.key !== 'Tab' && e.key !== 'Enter')) return;
+    var list = boxes(), i = list.indexOf(t), j = i + (e.key === 'Tab' && e.shiftKey ? -1 : 1);
+    if (i < 0 || j < 0 || j >= list.length) { if (e.key === 'Enter') t.blur(); return; }
+    e.preventDefault();
+    t.blur();
+    var n = boxes()[j];
+    if (n) { n.focus(); try { n.select(); } catch (err) {} }
+  });
   function fit() { var k = Math.min(window.innerWidth / 1440, window.innerHeight / 810); stage.style.transform = 'translate(' + ((window.innerWidth - 1440 * k) / 2) + 'px,' + ((window.innerHeight - 810 * k) / 2) + 'px) scale(' + k + ')'; }
   window.addEventListener('resize', fit);
 
