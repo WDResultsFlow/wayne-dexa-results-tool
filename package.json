@@ -4,10 +4,15 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
-    "start": "next start"
+    "build:flow": "node scripts/build-flow.mjs",
+    "build": "node scripts/build-flow.mjs && next build",
+    "start": "next start",
+    "test": "node flow-src/tests.js",
+    "test:e2e": "python3 tests/e2e.py http://localhost:3111"
   },
   "dependencies": {
+    "@vercel/oidc": "^6.0.3",
+    "google-auth-library": "^11.4.1",
     "next": "16.5.3",
     "react": "19.3.1",
     "react-dom": "19.3.1"

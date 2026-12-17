@@ -1,49 +1,25 @@
+@font-face{font-family:Manrope;src:url(/fonts/manrope.woff2) format('woff2');font-weight:200 800;font-style:normal;font-display:swap}
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --ground: #2c3f3f; --panel: #385050; --ink: #fffcf8; --muted: #dad3c6;
+  --line: #456060; --line-strong: #6f8a8a; --cta: #e8dcc6; --on-cta: #2c3f3f; --focus: #e3a586;
 }
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
-
-html {
-  height: 100%;
-}
-
-html,
-body {
-  max-width: 100vw;
-  overflow-x: hidden;
-}
-
-body {
-  min-height: 100%;
-  display: flex;
-  flex-direction: column;
-  color: var(--foreground);
-  background: var(--background);
-  font-family: Arial, Helvetica, sans-serif;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-}
-
-* {
-  box-sizing: border-box;
-  padding: 0;
-  margin: 0;
-}
-
-a {
-  color: inherit;
-  text-decoration: none;
-}
-
-@media (prefers-color-scheme: dark) {
-  html {
-    color-scheme: dark;
-  }
-}
+* { box-sizing: border-box; }
+html, body { margin: 0; min-height: 100%; background: var(--ground); color: var(--ink); font-family: Manrope, system-ui, sans-serif; }
+main.card-page { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px; }
+.card { width: 100%; max-width: 460px; background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 32px; display: flex; flex-direction: column; gap: 18px; }
+.card.wide { max-width: 720px; }
+h1 { margin: 0; font-size: 30px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.2; }
+h2 { margin: 0; font-size: 20px; font-weight: 800; letter-spacing: -0.02em; }
+p { margin: 0; font-size: 16px; line-height: 1.5; color: var(--muted); }
+label { display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
+input { font: inherit; font-size: 18px; min-height: 52px; padding: 0 14px; border-radius: 4px; border: 1px solid var(--line-strong); background: var(--ground); color: var(--ink); }
+input:focus-visible, button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+button { font: inherit; font-size: 15px; font-weight: 700; min-height: 52px; padding: 0 26px; border-radius: 4px; border: 0; background: var(--cta); color: var(--on-cta); text-transform: uppercase; letter-spacing: 0.08em; cursor: pointer; }
+button.quiet { background: transparent; color: var(--ink); border: 1px solid var(--line-strong); font-weight: 600; }
+button:disabled { opacity: 0.5; cursor: default; }
+.msg { font-size: 16px; color: var(--focus); min-height: 24px; }
+.row { display: flex; gap: 10px; flex-wrap: wrap; align-items: end; }
+.row > label { flex: 1 1 180px; }
+table { width: 100%; border-collapse: collapse; font-size: 16px; }
+th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--line); }
+th { font-size: 13px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }

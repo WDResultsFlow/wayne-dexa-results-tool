@@ -1,0 +1,455 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Wayne DEXA results tool: full demo</title>
+<script src="./support.js"></script>
+<script src="/_blob/3a53341998d2ee57fae68d86a3bfb9cf"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap">
+<style>
+body{margin:0}
+.wd-tv{--ground:#2C3F3F;--panel:#385050;--ink:#FFFCF8;--muted:#DAD3C6;--line:#456060;--line-strong:#6F8A8A;--accent:#C87F5D;--on-accent:#1E2422;--cta:#E8DCC6;--on-cta:#2C3F3F;--track:#456060;--marker:#FFFCF8;--fat:#B88E5A;--fat-2:#D9C4A0;--fat-ink:#D9BE8E;--lean:#E8DCC6;--lean-ink:#E8DCC6;--z1:#48686A;--band-strong:#6F8A8A;--z3:#6F8A8A;--z4:#48686A;--band:rgba(255,252,248,0.30);--grid:#456060;--good:#EADFC9;--good-bg:#45524C;--watch:#D2AE72;--watch-bg:#4D4A38;--focus:#E3A586;--focus-bg:#55453F;--sig-track:rgba(255,252,248,0.12);--sig-band:rgba(255,252,248,0.30);--bmi1:#9C8B6E;--bmi2:#C0A076;--bmi3:#E0C79B;--head:'Manrope',system-ui,sans-serif;--body:'Manrope',system-ui,sans-serif}
+</style>
+</helmet>
+<div class="wd-tv" style="width: 1440px; height: 810px; box-sizing: border-box; padding: 26px 56px 30px; display: flex; flex-direction: column; gap: 20px; background: var(--ground); color: var(--ink); font-family: var(--body)">
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 24px; min-height: 52px">
+<div style="display: flex; flex-direction: column; gap: 2px; min-width: 340px">
+<span style="font-family: var(--head); font-size: 22px; font-weight: 800; letter-spacing: -0.02em">Wayne DEXA</span>
+<span style="font-size: 15px; color: var(--muted)">{{dPhase}} · {{dCount}}</span>
+</div>
+<nav aria-label="Steps" style="display: flex; align-items: center; gap: 6px">
+<sc-for list="{{dSegs}}" as="g" hint-placeholder-count="11">
+<button type="button" aria-label="{{g.label}}" onClick="{{g.go}}" style="min-height: 44px; width: {{g.w}}; margin-left: {{g.ml}}; padding: 0; border: 0; background: transparent; cursor: pointer; display: flex; align-items: center"><span style="display: block; width: 100%; height: 8px; border-radius: 999px; background: {{g.bg}}"></span></button>
+</sc-for>
+</nav>
+<div style="display: flex; gap: 12px; min-width: 340px; justify-content: flex-end">
+<sc-if value="{{dHasBack}}" hint-placeholder-val="{{false}}">
+<button type="button" onClick="{{dBack}}" style="font: inherit; font-size: 15px; font-weight: 600; min-height: 52px; padding: 0 24px; border-radius: 4px; border: 1px solid var(--line-strong); background: transparent; color: var(--ink); text-transform: uppercase; letter-spacing: 0.08em; cursor: pointer">Back</button>
+</sc-if>
+<sc-if value="{{dHasNext}}" hint-placeholder-val="{{true}}">
+<button type="button" onClick="{{dNext}}" style="font: inherit; font-size: 15px; font-weight: 700; min-height: 52px; padding: 0 26px; border-radius: 4px; border: 0; background: var(--cta); color: var(--on-cta); text-transform: uppercase; letter-spacing: 0.08em; cursor: pointer; opacity: {{dNextOpacity}}">{{dNextLabel}}</button>
+</sc-if>
+</div>
+</div>
+<sc-if value="{{dQ}}" hint-placeholder-val="{{true}}">
+<div style="flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; gap: 18px">
+<div style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 18px">
+<h1 style="margin: 0; font-family: var(--head); font-size: 34px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.2">{{dSec.title}}</h1>
+<span style="font-size: 17px; color: var(--muted)">{{dSec.sub}}</span>
+</div>
+<sc-if value="{{dBook}}" hint-placeholder-val="{{true}}">
+<sc-if value="{{dTest}}">
+<div style="display: flex; flex-direction: column; gap: 10px">
+<div style="display: flex; align-items: baseline; justify-content: space-between; gap: 16px">
+<span style="font-size: 17px; font-weight: 700">Test patients, for this demo only. Pick one to fill every answer and result.</span>
+<span style="font-size: 15px; color: var(--muted)">Loaded: {{dPatientName}}</span>
+</div>
+<div style="display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px">
+<sc-for list="{{patients}}" as="p" hint-placeholder-count="5">
+<button type="button" onClick="{{p.load}}" style="font: inherit; text-align: left; display: flex; flex-direction: column; gap: 4px; padding: 12px 14px; min-height: 44px; border-radius: 4px; cursor: pointer; background: {{p.bg}}; color: {{p.fg}}; border: 1px solid {{p.bd}}"><span style="font-size: 17px; font-weight: 700">{{p.name}}</span><span style="font-size: 14px; line-height: 1.35">{{p.blurb}}</span></button>
+</sc-for>
+<button type="button" onClick="{{dClear}}" style="font: inherit; text-align: left; display: flex; flex-direction: column; gap: 4px; padding: 12px 14px; min-height: 44px; border-radius: 4px; cursor: pointer; background: transparent; color: var(--ink); border: 1px dashed var(--line-strong)"><span style="font-size: 17px; font-weight: 700">Blank visit</span><span style="font-size: 14px; line-height: 1.35">Clear everything and tap the answers yourself.</span></button>
+</div>
+</div>
+</sc-if>
+<sc-if value="{{live}}">
+<div style="display: flex; align-items: center; gap: 18px; flex-wrap: wrap">
+<p style="margin: 0; font-size: 17px; font-weight: 700">{{visitLine}}</p>
+<button type="button" onClick="{{bookAllNo}}" style="font: inherit; font-size: 14px; font-weight: 600; min-height: 44px; padding: 0 20px; border-radius: 4px; border: 1px solid var(--line-strong); background: transparent; color: var(--ink); text-transform: uppercase; letter-spacing: 0.08em; cursor: pointer">Mark all as no</button>
+<span style="font-size: 15px; color: var(--muted)">{{bookHint}}</span>
+</div>
+</sc-if>
+</sc-if>
+<div style="flex: 1 1 0; min-height: 0; overflow-y: auto">
+<div style="column-count: 3; column-gap: 36px">
+<sc-for list="{{dSec.qs}}" as="q" hint-placeholder-count="6">
+<div style="break-inside: avoid; margin: 0 0 10px; display: flex; flex-direction: column; gap: 6px">
+<p style="margin: 0; font-size: 17px; font-weight: 600; line-height: 1.3">{{q.text}}</p>
+<div style="display: flex; flex-wrap: wrap; gap: 6px">
+<sc-for list="{{q.opts}}" as="o" hint-placeholder-count="3">
+<button type="button" onClick="{{o.pick}}" style="font: inherit; font-size: 16px; min-height: 44px; padding: 0 16px; border-radius: 4px; cursor: pointer; background: {{o.bg}}; color: {{o.fg}}; border: 1px solid {{o.bd}}">{{o.label}}</button>
+</sc-for>
+</div>
+</div>
+</sc-for>
+</div>
+</div>
+</div>
+</sc-if>
+<sc-if value="{{dEntry}}" hint-placeholder-val="{{false}}">
+<div style="flex: 1 1 0; min-height: 0; display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); gap: 40px">
+<div style="display: flex; flex-direction: column; gap: 18px">
+<h1 style="margin: 0; font-family: var(--head); font-size: 34px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.2">Type the numbers from the scan report.</h1>
+<div style="display: flex; align-items: center; gap: 12px">
+<span style="font-size: 17px; font-weight: 600">Sex on the report</span>
+<sc-for list="{{sexOpts}}" as="o" hint-placeholder-count="2">
+<button type="button" onClick="{{o.pick}}" style="font: inherit; font-size: 16px; min-height: 44px; padding: 0 18px; border-radius: 4px; cursor: pointer; background: {{o.bg}}; color: {{o.fg}}; border: 1px solid {{o.bd}}">{{o.label}}</button>
+</sc-for>
+</div>
+<div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px">
+<sc-for list="{{fields}}" as="f" hint-placeholder-count="11">
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 15px; font-weight: 600">{{f.label}}
+<input type="number" value="{{f.value}}" onChange="{{f.set}}" style="font: inherit; font-size: 22px; font-weight: 500; min-height: 54px; padding: 0 14px; border-radius: 4px; border: 1px solid var(--line-strong); background: var(--panel); color: var(--ink); min-width: 0">
+</label>
+</sc-for>
+</div>
+<p style="margin: 0; font-size: 16px; line-height: 1.45; color: var(--muted)">Bone density is not entered here. The plan appears once the main goal, age, BMI, body fat with its percentile, and limb lean index are in.</p>
+</div>
+<div style="display: flex; flex-direction: column; gap: 16px; padding: 26px 30px; border-radius: 6px; background: var(--panel)">
+<span style="font-size: 17px; font-weight: 700; color: var(--muted)">What the patient will see next</span>
+<sc-if value="{{noCards}}" hint-placeholder-val="{{false}}">
+<p style="margin: 0; font-size: 19px; line-height: 1.45">Nothing yet. The labels appear as the numbers go in.</p>
+</sc-if>
+<sc-for list="{{tvCols}}" as="c" hint-placeholder-count="3">
+<div style="display: flex; flex-direction: column; gap: 4px; padding: 14px 18px; border-radius: 4px; background: {{c.bg}}">
+<div style="display: flex; align-items: baseline; justify-content: space-between; gap: 12px">
+<span style="font-size: 19px; font-weight: 600">{{c.measure}}</span>
+<span style="font-family: var(--head); font-size: 28px; font-weight: 800; letter-spacing: -0.02em; color: {{c.numColor}}">{{c.value}}</span>
+</div>
+<div style="display: flex; align-items: center; gap: 8px">
+<span style="flex: 0 0 12px; width: 12px; height: 12px; border-radius: 999px; background: {{c.tone}}"></span>
+<span style="font-size: 17px; font-weight: 700; color: {{c.tone}}">{{c.status}}</span>
+</div>
+</div>
+</sc-for>
+<p style="margin: 0; font-size: 15px; line-height: 1.45; color: var(--muted)">The technician cannot change a label or the plan. Both come from the rules.</p>
+</div>
+</div>
+</sc-if>
+<sc-if value="{{dGlance}}" hint-placeholder-val="{{false}}">
+<div style="flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; gap: 20px">
+<h1 style="margin: 0; font-family: var(--head); font-size: 40px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.2">{{tvHeadline}}</h1>
+<sc-if value="{{noCards}}" hint-placeholder-val="{{false}}">
+<p style="margin: 0; font-size: 22px; line-height: 1.45; color: var(--muted)">Results appear here once the numbers are typed in on the scan results screen.</p>
+</sc-if>
+<div style="flex: 1 1 0; min-height: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px">
+<sc-for list="{{tvCols}}" as="c" hint-placeholder-count="3">
+<div style="display: flex; flex-direction: column; gap: 14px; padding: 26px 32px; border-radius: 6px; background: {{c.bg}}">
+<div style="display: flex; align-items: center; gap: 10px">
+<span style="flex: 0 0 14px; width: 14px; height: 14px; border-radius: 999px; background: {{c.tone}}"></span>
+<span style="font-size: 21px; font-weight: 700; color: {{c.tone}}">{{c.status}}</span>
+</div>
+<div style="display: flex; flex-direction: column; gap: 2px">
+<span style="font-size: 24px; font-weight: 600; line-height: 1.25">{{c.measure}}</span>
+<span style="font-size: 17px; line-height: 1.3; color: var(--muted)">{{c.sub}}</span>
+</div>
+<span style="font-family: var(--head); font-size: 84px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.05; color: {{c.numColor}}">{{c.value}}</span>
+<sc-if value="{{c.hasBar}}" hint-placeholder-val="{{true}}">
+<div style="display: flex; flex-direction: column; gap: 6px">
+<div style="position: relative; height: 36px">
+<div style="position: absolute; left: 0; right: 0; top: 11px; height: 14px; border-radius: 999px; background: var(--sig-track)"></div>
+<div style="position: absolute; left: 10%; width: 80%; top: 11px; height: 14px; background: var(--sig-band)"></div>
+<div style="position: absolute; left: {{c.left}}; top: 0; width: 36px; height: 36px; margin-left: -18px; box-sizing: border-box; border-radius: 999px; background: {{c.dot}}; border: {{c.ring}}"></div>
+</div>
+<div style="display: flex; justify-content: space-between; gap: 8px; font-size: 15px; color: var(--muted)">
+<span>Lower than most</span><span>Typical range</span><span>Higher than most</span>
+</div>
+</div>
+</sc-if>
+<p style="margin: 0; font-size: 21px; line-height: 1.4">{{c.line}}</p>
+</div>
+</sc-for>
+</div>
+<p style="margin: 0; font-size: 17px; line-height: 1.45; color: var(--muted)">Within reference range means the result is in the typical range for your age and sex. Near the limit means it sits at the edge of that range. Outside reference range means it sits outside it. These are comparisons, not diagnoses.</p>
+</div>
+</sc-if>
+<sc-if value="{{dAges}}" hint-placeholder-val="{{false}}">
+<div style="flex: 1 1 0; min-height: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px">
+<sc-if value="{{curveShow}}" hint-placeholder-val="{{true}}">
+<div style="display: flex; flex-direction: column; gap: 14px; padding: 26px 32px; border-radius: 6px; background: {{fc.cardBg}}">
+<div style="display: flex; align-items: flex-end; justify-content: space-between; gap: 16px">
+<div style="display: flex; flex-direction: column; gap: 6px">
+<div style="display: flex; align-items: center; gap: 10px">
+<span style="flex: 0 0 14px; width: 14px; height: 14px; border-radius: 999px; background: {{fc.tone}}"></span>
+<span style="font-size: 21px; font-weight: 700; color: {{fc.tone}}">{{fc.status}}</span>
+</div>
+<span style="font-size: 24px; font-weight: 600; line-height: 1.25">Body fat across ages</span>
+</div>
+<span style="font-family: var(--head); font-size: 64px; font-weight: 800; letter-spacing: -0.02em; line-height: 1; color: {{fc.numColor}}">{{fc.value}}</span>
+</div>
+<div style="display: flex; gap: 12px">
+<div style="flex: 0 0 60px; height: 270px; display: flex; flex-direction: column; justify-content: space-between; align-items: flex-end; font-size: 15px; color: var(--muted)">
+<span>{{curveTop}}</span><span>{{curveMid}}</span><span>{{curveLow}}</span>
+</div>
+<div style="flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 6px">
+<div style="position: relative; height: 270px; border-left: 1px solid var(--line-strong); border-bottom: 1px solid var(--line-strong)">
+<div style="position: absolute; left: 0; right: 0; top: 0; bottom: 0; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr))">
+<sc-for list="{{curveCols}}" as="b" hint-placeholder-count="6">
+<div style="position: relative">
+<div style="position: absolute; left: 3px; right: 3px; bottom: {{b.bottom}}; height: {{b.height}}; border-radius: 3px; background: {{b.bg}}"></div>
+</div>
+</sc-for>
+</div>
+<div style="position: absolute; left: {{curveLeft}}; bottom: {{curveBottom}}; width: {{fc.dotSize}}; height: {{fc.dotSize}}; margin-left: {{fc.dotOff}}; margin-bottom: {{fc.dotOff}}; box-sizing: border-box; border-radius: 999px; background: {{fc.mkBg}}; border: {{fc.dotBd}}"></div>
+</div>
+<div style="display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); font-size: 15px; color: var(--muted); text-align: center">
+<sc-for list="{{curveCols}}" as="b" hint-placeholder-count="6">
+<span>{{b.label}}</span>
+</sc-for>
+</div>
+</div>
+</div>
+<p style="margin: 0; font-size: 21px; font-weight: 600; line-height: 1.4">{{fc.pctLine}}</p>
+<p style="margin: 0; font-size: 17px; line-height: 1.4; color: var(--muted)">{{curveNote}}</p>
+<p style="margin: 0; font-size: 13px; line-height: 1.4; color: var(--muted)">Sample band from Imboden 2017. The built tool uses the scanner's own reference.</p>
+</div>
+</sc-if>
+<sc-if value="{{vatShow}}" hint-placeholder-val="{{true}}">
+<div style="display: flex; flex-direction: column; gap: 14px; padding: 26px 32px; border-radius: 6px; background: {{vc.cardBg}}">
+<div style="display: flex; align-items: flex-end; justify-content: space-between; gap: 16px">
+<div style="display: flex; flex-direction: column; gap: 6px">
+<div style="display: flex; align-items: center; gap: 10px">
+<span style="flex: 0 0 14px; width: 14px; height: 14px; border-radius: 999px; background: {{vc.tone}}"></span>
+<span style="font-size: 21px; font-weight: 700; color: {{vc.tone}}">{{vc.status}}</span>
+</div>
+<span style="font-size: 24px; font-weight: 600; line-height: 1.25">Visceral fat across ages</span>
+</div>
+<span style="font-family: var(--head); font-size: 64px; font-weight: 800; letter-spacing: -0.02em; line-height: 1; color: {{vc.numColor}}">{{vc.value}}</span>
+</div>
+<div style="display: flex; gap: 12px">
+<div style="flex: 0 0 60px; height: 270px; display: flex; flex-direction: column; justify-content: space-between; align-items: flex-end; font-size: 15px; color: var(--muted)">
+<span>{{vatTop}}</span><span>{{vatMid}}</span><span>0 g</span>
+</div>
+<div style="flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 6px">
+<div style="position: relative; height: 270px; border-left: 1px solid var(--line-strong); border-bottom: 1px solid var(--line-strong)">
+<div style="position: absolute; left: 0; right: 0; top: 0; bottom: 0; display: grid; grid-template-columns: repeat(6, minmax(0, 1fr))">
+<sc-for list="{{vatCols}}" as="b" hint-placeholder-count="6">
+<div style="position: relative">
+<div style="position: absolute; left: 3px; right: 3px; bottom: {{b.bottom}}; height: {{b.height}}; border-radius: 3px; background: {{b.bg}}"></div>
+<div style="position: absolute; left: 0; right: 0; bottom: {{b.top}}; height: {{b.lineH}}; background: var(--focus)"></div>
+</div>
+</sc-for>
+</div>
+<div style="position: absolute; left: {{vatLeft}}; bottom: {{vatBottom}}; width: {{vc.dotSize}}; height: {{vc.dotSize}}; margin-left: {{vc.dotOff}}; margin-bottom: {{vc.dotOff}}; box-sizing: border-box; border-radius: 999px; background: {{vc.mkBg}}; border: {{vc.dotBd}}"></div>
+</div>
+<div style="display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); font-size: 15px; color: var(--muted); text-align: center">
+<sc-for list="{{vatCols}}" as="b" hint-placeholder-count="6">
+<span>{{b.label}}</span>
+</sc-for>
+</div>
+</div>
+</div>
+<p style="margin: 0; font-size: 21px; font-weight: 600; line-height: 1.4">{{vc.pctLine}}</p>
+<p style="margin: 0; font-size: 17px; line-height: 1.4; color: var(--muted)">{{vatNote}}</p>
+<p style="margin: 0; font-size: 13px; line-height: 1.4; color: var(--muted)">{{vatRef}}</p>
+</div>
+</sc-if>
+</div>
+</sc-if>
+<sc-if value="{{dOwn}}" hint-placeholder-val="{{false}}">
+<div style="flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; gap: 20px">
+<h1 style="margin: 0; font-family: var(--head); font-size: 40px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.2">Your own numbers from today.</h1>
+<div style="flex: 1 1 0; min-height: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px">
+<sc-if value="{{compShow}}" hint-placeholder-val="{{true}}">
+<div style="display: flex; flex-direction: column; gap: 18px; padding: 26px 32px; border-radius: 6px; background: var(--panel)">
+<span style="font-size: 24px; font-weight: 600; line-height: 1.25">What you are made of</span>
+<div style="display: flex; gap: 4px; height: 52px">
+<div style="width: {{compFatW}}; border-radius: 4px 0 0 4px; background: var(--fat)"></div>
+<div style="flex: 1 1 0; border-radius: 0 4px 4px 0; background: var(--lean)"></div>
+</div>
+<div style="display: flex; justify-content: space-between; gap: 8px; font-family: var(--head); font-size: 30px; font-weight: 800; letter-spacing: -0.02em">
+<span style="color: var(--fat-ink)">{{compFatLabel}}</span><span style="color: var(--lean-ink)">{{compLeanLabel}}</span>
+</div>
+<p style="margin: 0; font-size: 20px; line-height: 1.45">Lean mass includes muscle, organs and water. These are the two numbers we compare at your next scan.</p>
+</div>
+</sc-if>
+<sc-if value="{{distShow}}" hint-placeholder-val="{{true}}">
+<div style="display: flex; flex-direction: column; gap: 18px; padding: 26px 32px; border-radius: 6px; background: var(--panel)">
+<span style="font-size: 24px; font-weight: 600; line-height: 1.25">Where fat sits</span>
+<div style="display: flex; flex-direction: column; gap: 16px">
+<div style="display: flex; flex-direction: column; gap: 6px">
+<div style="display: flex; justify-content: space-between; align-items: baseline; font-size: 20px"><span>Belly region</span><span style="font-family: var(--head); font-size: 30px; font-weight: 800; letter-spacing: -0.02em">{{androidVal}}</span></div>
+<div style="height: 18px; border-radius: 999px; background: var(--sig-track)"><div style="width: {{androidW}}; height: 18px; border-radius: 999px; background: var(--fat)"></div></div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 6px">
+<div style="display: flex; justify-content: space-between; align-items: baseline; font-size: 20px"><span>Hip region</span><span style="font-family: var(--head); font-size: 30px; font-weight: 800; letter-spacing: -0.02em">{{gynoidVal}}</span></div>
+<div style="height: 18px; border-radius: 999px; background: var(--sig-track)"><div style="width: {{gynoidW}}; height: 18px; border-radius: 999px; background: var(--fat-2)"></div></div>
+</div>
+</div>
+<p style="margin: 0; font-size: 20px; line-height: 1.45">{{ratioLine}}</p>
+</div>
+</sc-if>
+<sc-if value="{{bmiShow}}" hint-placeholder-val="{{true}}">
+<div style="display: flex; flex-direction: column; gap: 18px; padding: 26px 32px; border-radius: 6px; background: var(--panel)">
+<div style="display: flex; align-items: baseline; justify-content: space-between; gap: 8px">
+<span style="font-size: 24px; font-weight: 600; line-height: 1.25">Weight for height (BMI)</span>
+<span style="font-family: var(--head); font-size: 44px; font-weight: 800; letter-spacing: -0.02em; line-height: 1; color: {{bmiTone}}">{{bmiValue}}</span>
+</div>
+<div style="display: flex; flex-direction: column; gap: 6px">
+<div style="position: relative; height: 36px">
+<div style="position: absolute; left: 0; width: 14%; top: 11px; height: 14px; background: var(--z1); border-radius: 999px 0 0 999px"></div>
+<div style="position: absolute; left: 14%; width: 26%; top: 11px; height: 14px; background: var(--band-strong)"></div>
+<div style="position: absolute; left: 40%; width: 20%; top: 11px; height: 14px; background: var(--bmi1)"></div>
+<div style="position: absolute; left: 60%; width: 20%; top: 11px; height: 14px; background: var(--bmi2)"></div>
+<div style="position: absolute; left: 80%; width: 20%; top: 11px; height: 14px; background: var(--bmi3); border-radius: 0 999px 999px 0"></div>
+<div style="position: absolute; left: {{bmiLeft}}; top: 4px; width: 28px; height: 28px; margin-left: -14px; box-sizing: border-box; border-radius: 999px; background: var(--marker); border: 4px solid var(--panel)"></div>
+</div>
+<div style="position: relative; height: 20px; font-size: 15px; color: var(--muted)">
+<span style="position: absolute; left: 14%; transform: translateX(-50%)">18.5</span>
+<span style="position: absolute; left: 40%; transform: translateX(-50%)">25</span>
+<span style="position: absolute; left: 60%; transform: translateX(-50%)">30</span>
+<span style="position: absolute; left: 80%; transform: translateX(-50%)">35</span>
+</div>
+</div>
+<p style="margin: 0; font-size: 20px; line-height: 1.45">{{bmiText}}</p>
+</div>
+</sc-if>
+</div>
+<sc-if value="{{hasProtein}}" hint-placeholder-val="{{true}}">
+<div style="display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 24px; align-items: center; padding: 22px 32px; border-radius: 6px; background: var(--panel)">
+<div style="display: flex; flex-direction: column; gap: 6px">
+<span style="font-size: 15px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.1em">Your daily protein goal</span>
+<span style="font-family: var(--head); font-size: 34px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.15">{{proteinGrams}}</span>
+</div>
+<div style="display: flex; flex-direction: column; gap: 6px">
+<p style="margin: 0; font-size: 19px; line-height: 1.4">{{proteinServ}}</p>
+<p style="margin: 0; font-size: 16px; line-height: 1.4; color: var(--muted)">{{proteinNote}}</p>
+</div>
+</div>
+</sc-if>
+<p style="margin: 0; font-size: 20px; line-height: 1.45; color: var(--muted)">{{trendNote}}</p>
+</div>
+</sc-if>
+<sc-if value="{{dPlanPg}}" hint-placeholder-val="{{false}}">
+<sc-if value="{{waiting}}" hint-placeholder-val="{{false}}">
+<p style="margin: 0; padding: 26px 32px; border-radius: 6px; background: var(--panel); font-size: 22px; line-height: 1.45">{{waitText}}</p>
+</sc-if>
+<sc-if value="{{stopped}}" hint-placeholder-val="{{false}}">
+<p style="margin: 0; padding: 26px 32px; border-radius: 6px; background: var(--watch-bg); font-size: 22px; line-height: 1.45">{{stopText}}</p>
+</sc-if>
+</sc-if>
+<sc-if value="{{dStart}}" hint-placeholder-val="{{false}}">
+<sc-if value="{{hasPlan}}" hint-placeholder-val="{{true}}">
+<div style="flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; gap: 18px">
+<div style="display: flex; flex-direction: column; gap: 6px">
+<h1 style="margin: 0; font-family: var(--head); font-size: 40px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.2">Your plan starts here.</h1>
+<p style="margin: 0; font-size: 20px; line-height: 1.45; color: var(--muted)">{{goalLine}} {{sizeLine}}</p>
+</div>
+<div style="display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 28px; padding: 16px 24px; border-radius: 6px; background: var(--panel)">
+<span style="font-size: 17px; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.1em">What stood out</span>
+<sc-if value="{{stoodNone}}" hint-placeholder-val="{{false}}">
+<span style="font-size: 19px; line-height: 1.4">Everything is in a typical range.</span>
+</sc-if>
+<sc-for list="{{stood}}" as="w" hint-placeholder-count="2">
+<span style="font-size: 19px; line-height: 1.4">{{w.text}}</span>
+</sc-for>
+</div>
+<sc-if value="{{hasMed}}" hint-placeholder-val="{{false}}">
+<p style="margin: 0; padding: 16px 24px; border-radius: 6px; background: var(--watch-bg); font-size: 19px; line-height: 1.45">{{med}}</p>
+</sc-if>
+<div style="flex: 1 1 0; min-height: 0; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 20px">
+<sc-for list="{{actions}}" as="a" hint-placeholder-count="3">
+<div style="display: flex; flex-direction: column; gap: {{pc.gap}}; padding: {{pc.pad}}; border-radius: 6px; background: var(--panel); overflow: hidden">
+<span style="font-family: var(--head); font-size: {{pc.num}}; font-weight: 800; letter-spacing: -0.02em; line-height: 1; color: var(--muted)">{{a.n}}</span>
+<span style="font-size: {{pc.title}}; font-weight: 600; line-height: 1.25">{{a.title}}</span>
+<p style="margin: 0; font-size: {{pc.why}}; line-height: 1.45; color: var(--muted)">{{a.why}}</p>
+<span style="margin-top: 4px; font-size: {{pc.lab}}; font-weight: 700; color: var(--muted); text-transform: uppercase; letter-spacing: 0.1em">First step</span>
+<p style="margin: 0; font-size: {{pc.first}}; line-height: 1.45">{{a.first}}</p>
+</div>
+</sc-for>
+</div>
+</div>
+</sc-if>
+</sc-if>
+<sc-if value="{{dRest}}" hint-placeholder-val="{{false}}">
+<sc-if value="{{hasPlan}}" hint-placeholder-val="{{true}}">
+<div style="flex: 1 1 0; min-height: 0; display: flex; flex-direction: column; gap: 18px">
+<sc-if value="{{dRestNone}}" hint-placeholder-val="{{false}}">
+<h1 style="margin: 0; font-family: var(--head); font-size: 36px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.2">Your whole plan is on the previous screen.</h1>
+</sc-if>
+<sc-if value="{{hasMore}}" hint-placeholder-val="{{true}}">
+<h1 style="margin: 0; font-family: var(--head); font-size: 36px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.2">{{moreTitle}}</h1>
+</sc-if>
+<sc-if value="{{restBrief}}" hint-placeholder-val="{{false}}">
+<p style="margin: -8px 0 0; font-size: 18px; line-height: 1.4; color: var(--muted)">The first step for each one is on its program page in the plan you take home.</p>
+</sc-if>
+<div style="flex: 1 1 0; min-height: 0; overflow: hidden">
+<div style="column-count: {{rc.cols}}; column-gap: {{rc.colGap}}">
+<sc-for list="{{groups}}" as="g" hint-placeholder-count="4">
+<section style="break-inside: avoid; margin: 0 0 {{rc.mb}}; padding: {{rc.pad}}; border-radius: 6px; background: var(--panel); display: flex; flex-direction: column; gap: {{rc.gap}}">
+<h2 style="margin: 0; font-family: var(--head); font-size: {{rc.h2}}; font-weight: 700; letter-spacing: -0.01em">{{g.area}}</h2>
+<sc-for list="{{g.items}}" as="a" hint-placeholder-count="2">
+<div style="display: flex; flex-direction: column; gap: 3px">
+<span style="font-size: {{rc.title}}; font-weight: 600; line-height: 1.3">{{a.title}}</span>
+<sc-if value="{{restFull}}" hint-placeholder-val="{{true}}">
+<span style="font-size: {{rc.first}}; line-height: 1.4; color: var(--muted)">{{a.first}}</span>
+</sc-if>
+</div>
+</sc-for>
+</section>
+</sc-for>
+</div>
+</div>
+</div>
+</sc-if>
+</sc-if>
+<sc-if value="{{dNextPg}}" hint-placeholder-val="{{false}}">
+<sc-if value="{{hasPlan}}" hint-placeholder-val="{{true}}">
+<div style="flex: 1 1 0; min-height: 0; display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 24px">
+<div style="display: flex; flex-direction: column; gap: {{nc.gap}}; padding: {{nc.pad}}; border-radius: 6px; background: var(--panel); overflow: hidden">
+<span style="font-size: 17px; font-weight: 700; color: var(--muted)">What happens next</span>
+<h1 style="margin: 0; font-family: var(--head); font-size: {{nc.h1}}; font-weight: 800; letter-spacing: -0.02em; line-height: 1.2">{{nextTitle}}</h1>
+<p style="margin: 0; font-size: {{nc.body}}; line-height: 1.5">{{nextBody}}</p>
+<sc-for list="{{nextOthers}}" as="o" hint-placeholder-count="2">
+<p style="margin: 0; font-size: {{nc.other}}; line-height: 1.45; color: var(--muted)">{{o.text}}</p>
+</sc-for>
+<sc-for list="{{refs}}" as="r" hint-placeholder-count="1">
+<p style="margin: 0; font-size: {{nc.ref}}; line-height: 1.45">{{r.text}}</p>
+</sc-for>
+</div>
+<div style="display: flex; flex-direction: column; gap: 16px; padding: 30px 36px; border-radius: 6px; background: var(--panel)">
+<span style="font-size: 17px; font-weight: 700; color: var(--muted)">Take it home</span>
+<p style="margin: 0; font-size: 20px; line-height: 1.45">Your plan goes home with you, with a program page for each action.</p>
+<button type="button" onClick="{{doPrint}}" style="font: inherit; font-size: 16px; font-weight: 700; min-height: 56px; padding: 0 26px; border-radius: 4px; border: 1px solid var(--line-strong); background: transparent; color: var(--ink); text-transform: uppercase; letter-spacing: 0.08em; cursor: pointer">Print the plan</button>
+<sc-if value="{{canEmail}}" hint-placeholder-val="{{true}}">
+<button type="button" onClick="{{askEmail}}" style="font: inherit; font-size: 16px; font-weight: 700; min-height: 56px; padding: 0 26px; border-radius: 4px; border: 0; background: var(--cta); color: var(--on-cta); text-transform: uppercase; letter-spacing: 0.08em; cursor: pointer">Email the plan</button>
+</sc-if>
+<sc-if value="{{confirm}}" hint-placeholder-val="{{false}}">
+<div style="display: flex; flex-direction: column; gap: 12px; padding: 18px 22px; border-radius: 6px; background: var(--ground)">
+<p style="margin: 0; font-size: 18px">Send to this contact?</p>
+<p style="margin: 0; font-size: 21px; font-weight: 600">[Patient name] · [email on file]</p>
+<div style="display: flex; gap: 10px">
+<button type="button" onClick="{{sendEmail}}" style="font: inherit; font-size: 14px; font-weight: 700; min-height: 48px; padding: 0 22px; border-radius: 4px; border: 0; background: var(--cta); color: var(--on-cta); text-transform: uppercase; letter-spacing: 0.08em; cursor: pointer">Yes, send</button>
+<button type="button" onClick="{{cancelEmail}}" style="font: inherit; font-size: 14px; min-height: 48px; padding: 0 22px; border-radius: 4px; border: 1px solid var(--line-strong); background: transparent; color: var(--ink); text-transform: uppercase; letter-spacing: 0.08em; cursor: pointer">Cancel</button>
+</div>
+</div>
+</sc-if>
+<sc-if value="{{printed}}" hint-placeholder-val="{{false}}">
+<p style="margin: 0; font-size: 19px">Sent to the printer.</p>
+</sc-if>
+<sc-if value="{{emailed}}" hint-placeholder-val="{{false}}">
+<p style="margin: 0; font-size: 19px">Emailed, with the plan attached.</p>
+</sc-if>
+<sc-if value="{{printOnly}}" hint-placeholder-val="{{false}}">
+<p style="margin: 0; font-size: 18px; line-height: 1.45; color: var(--muted)">The patient asked for a printed copy only, so email is off.</p>
+</sc-if>
+<sc-if value="{{live}}">
+<div style="display: flex; gap: 10px"><button type="button" onClick="{{finish}}" style="font: inherit; font-size: 14px; min-height: 48px; padding: 0 22px; border-radius: 4px; border: 1px solid var(--line-strong); background: transparent; color: var(--ink); text-transform: uppercase; letter-spacing: 0.08em; cursor: pointer">Finish visit</button></div>
+</sc-if>
+<p style="margin: 0; font-size: 15px; line-height: 1.45; color: var(--muted)">{{helpLine}}</p>
+</div>
+</div>
+</sc-if>
+</sc-if>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"patient":{"editor":"enum","options":["maria","james","linda","dan","ruth"],"default":"maria"},"vatLine":{"editor":"enum","options":["Off","On"],"default":"On"},"start":{"editor":"int","default":0,"min":0,"max":10},"$preview":{"width":1440,"height":810}}'>
+class Component extends DCLogic {
+renderVals() {
+var self = this;
+var empty = { ok: false, dPhase: 'The rules did not load.', dCount: '', dSegs: [], patients: [], fields: [], sexOpts: [], tvCols: [], curveCols: [], vatCols: [], stood: [], actions: [], groups: [], nextOthers: [], refs: [], dSec: { title: '', sub: '', qs: [] }, fc: {}, vc: {}, dQ: true };
+if (!window.WDFlow) return empty;
+var p = this.props || {};
+var comp = { state: this.state, props: { patient: p.patient == null ? 'maria' : p.patient, signals: 'Clear signals', vatLine: p.vatLine == null ? 'On' : p.vatLine, start: p.start == null ? 0 : p.start }, setState: function (s) { self.setState(s); } };
+var v = window.WDFlow.vals(comp);
+if (v && v.ok) { var b = parseFloat(v.bmiValue); v.bmiTone = (isNaN(b) || b < 25) ? 'inherit' : b < 30 ? '#B9A785' : b < 35 ? '#D0B080' : '#E0C79B'; }
+return v && v.ok ? v : empty;
+}
+}
+</script>
+</body>
+</html>
