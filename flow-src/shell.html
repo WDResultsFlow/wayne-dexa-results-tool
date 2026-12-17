@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Wayne DEXA results tool</title>
+<style>
+@font-face{font-family:Manrope;src:url(/fonts/manrope.woff2) format('woff2');font-weight:200 800;font-style:normal;font-display:swap}
+html,body{margin:0;height:100%;overflow:hidden;background:#2C3F3F}
+#stage{position:absolute;left:0;top:0;transform-origin:0 0}
+#start{position:fixed;inset:0;z-index:10;display:flex;align-items:center;justify-content:center;background:#2C3F3F;color:#FFFCF8;font-family:Manrope,system-ui,sans-serif;padding:24px;overflow:auto}
+#start .box{width:100%;max-width:520px;background:#385050;border:1px solid #456060;border-radius:6px;padding:32px;display:flex;flex-direction:column;gap:16px}
+#start h1{margin:0;font-size:32px;font-weight:800;letter-spacing:-0.02em;line-height:1.2}
+#start p{margin:0;font-size:16px;line-height:1.5;color:#DAD3C6}
+#start label{display:flex;flex-direction:column;gap:6px;font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:0.08em;color:#DAD3C6}
+#start input{font:inherit;font-size:20px;min-height:54px;padding:0 14px;border-radius:4px;border:1px solid #6F8A8A;background:#2C3F3F;color:#FFFCF8}
+#start button{font:inherit;font-size:15px;font-weight:700;min-height:54px;padding:0 26px;border-radius:4px;border:0;background:#E8DCC6;color:#2C3F3F;text-transform:uppercase;letter-spacing:0.08em;cursor:pointer}
+#start button.quiet{background:transparent;color:#FFFCF8;border:1px solid #6F8A8A;font-weight:600}
+#start button:disabled{opacity:.5;cursor:default}
+#start input:focus-visible,#start button:focus-visible{outline:2px solid #E3A586;outline-offset:2px}
+#start .btns{display:flex;gap:10px;flex-wrap:wrap}
+#start .note{min-height:24px;color:#FFFCF8}
+#start .warn{min-height:24px;color:#E3A586}
+#start [hidden]{display:none}
+@media print{#start{display:none}}
+__CSS__
+</style>
+</head>
+<body>
+<div id="stage" style="width:1440px;height:810px"></div>
+<div id="start">
+<div class="box">
+<h1>Wayne DEXA results tool</h1>
+<p id="who"></p>
+<div id="resume" hidden>
+<p id="resumeText" class="note"></p>
+<div class="btns"><button type="button" id="continue">Continue visit</button><button type="button" id="discard" class="quiet">Discard it</button></div>
+</div>
+<form id="newVisit" autocomplete="off">
+<div style="display:flex;flex-direction:column;gap:16px">
+<label>Record number<input id="mrn" inputmode="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="32"></label>
+<label>Record number again<input id="mrn2" inputmode="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="32"></label>
+<p id="earlier" class="note"></p>
+<div class="btns"><button type="submit" id="go" disabled>Start visit</button><button type="button" id="out" class="quiet">Sign out</button></div>
+</div>
+</form>
+<p id="startMsg" class="warn" role="alert"></p>
+<p>Use the record number only. Do not type a name or birth date here.</p>
+</div>
+</div>
+<template id="tpl">__TPL__</template>
+<script>__ENGINE__</script>
+<script>__CLIENT__</script>
+</body>
+</html>
