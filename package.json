@@ -11,6 +11,7 @@
     "test:e2e": "python3 tests/e2e.py http://localhost:3111"
   },
   "dependencies": {
+    "@vercel/oidc": "^6.0.3",
     "google-auth-library": "^11.4.1",
     "next": "16.5.3",
     "react": "19.3.1",

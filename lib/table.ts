@@ -1,11 +1,16 @@
 /**
  * A "table" is a named tab of rows. Two homes for it:
- *  - Google Sheets (when GOOGLE_SERVICE_ACCOUNT_JSON and GOOGLE_SHEET_ID are set)
+ *  - Google Sheets, signed in one of two ways:
+ *      keyless (preferred): Vercel proves who it is to Google and no key file exists anywhere.
+ *        Needs GOOGLE_SHEET_ID, GCP_PROJECT_NUMBER, GCP_SERVICE_ACCOUNT_EMAIL,
+ *        GCP_WORKLOAD_IDENTITY_POOL_ID and GCP_WORKLOAD_IDENTITY_POOL_PROVIDER_ID.
+ *      key file: GOOGLE_SHEET_ID and GOOGLE_SERVICE_ACCOUNT_JSON.
  *  - a local file under .data/ (development and tests only)
  * Everything above this file is the same for both, so the storage can later be
  * swapped for the back-end data core by writing one more Table.
  */
-import { JWT } from "google-auth-library";
+import { ExternalAccountClient, JWT, type AuthClient } from "google-auth-library";
+import { getVercelOidcToken } from "@vercel/oidc";
 import { promises as fs } from "fs";
 import path from "path";
 
@@ -70,17 +75,10 @@ class FileTable implements Table {
 
 class SheetsTable implements Table {
   kind = "Google Sheets";
-  private client: JWT;
   private base: string;
   private ready = new Map<string, Promise<void>>();
 
-  constructor(credentialsJson: string, sheetId: string) {
-    const c = JSON.parse(credentialsJson);
-    this.client = new JWT({
-      email: c.client_email,
-      key: c.private_key,
-      scopes: ["https://www.googleapis.com/auth/spreadsheets"],
-    });
+  constructor(private client: AuthClient, sheetId: string) {
     this.base = "https://sheets.googleapis.com/v4/spreadsheets/" + encodeURIComponent(sheetId);
   }
 
@@ -145,9 +143,27 @@ export function table(): Table {
   if (cached) return cached;
   const json = process.env.GOOGLE_SERVICE_ACCOUNT_JSON;
   const id = process.env.GOOGLE_SHEET_ID;
-  if (json && id) cached = new SheetsTable(json, id);
+  const e = process.env;
+  const scopes = ["https://www.googleapis.com/auth/spreadsheets"];
+  if (id && e.GCP_PROJECT_NUMBER && e.GCP_SERVICE_ACCOUNT_EMAIL && e.GCP_WORKLOAD_IDENTITY_POOL_ID && e.GCP_WORKLOAD_IDENTITY_POOL_PROVIDER_ID) {
+    // Keyless: exchange Vercel's short-lived identity token for a short-lived Google token.
+    const client = ExternalAccountClient.fromJSON({
+      type: "external_account",
+      audience: `//iam.googleapis.com/projects/${e.GCP_PROJECT_NUMBER}/locations/global/workloadIdentityPools/${e.GCP_WORKLOAD_IDENTITY_POOL_ID}/providers/${e.GCP_WORKLOAD_IDENTITY_POOL_PROVIDER_ID}`,
+      subject_token_type: "urn:ietf:params:oauth:token-type:jwt",
+      token_url: "https://sts.googleapis.com/v1/token",
+      service_account_impersonation_url: `https://iamcredentials.googleapis.com/v1/projects/-/serviceAccounts/${e.GCP_SERVICE_ACCOUNT_EMAIL}:generateAccessToken`,
+      subject_token_supplier: { getSubjectToken: () => getVercelOidcToken() },
+      scopes,
+    });
+    if (!client) throw new Error("Google sign-in could not be set up");
+    cached = new SheetsTable(client, id);
+  } else if (json && id) {
+    const c = JSON.parse(json);
+    cached = new SheetsTable(new JWT({ email: c.client_email, key: c.private_key, scopes }), id);
+  }
   else if (process.env.NODE_ENV === "production" && process.env.WD_ALLOW_FILE_STORE !== "1") {
-    throw new Error("Storage is not set up: GOOGLE_SERVICE_ACCOUNT_JSON and GOOGLE_SHEET_ID are required");
+    throw new Error("Storage is not set up: GOOGLE_SHEET_ID and the Google sign-in settings are required");
   } else cached = new FileTable();
   return cached;
 }
