@@ -71,4 +71,4 @@ ADMIN_PASSCODE=... npm run test:e2e        # full browser run against the local 
 - Email is off. The Email button is hidden in a live visit.
 - Program pages for each action and the protein table are not in the printout.
 - Earlier visits are counted on the start card but not yet shown inside the results screens.
-- A new visit opens with the same pre-selected booking answers as the demo's "Blank visit". See the open question in the project notes.
+- The flow has no on-screen place to record an urgent symptom reported during the visit.

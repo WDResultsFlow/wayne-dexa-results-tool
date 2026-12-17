@@ -56,6 +56,13 @@ with sync_playwright() as p:
                 m = pg.evaluate("""()=>{let n=0;const v=window.__v;(v.dSec.qs||[]).forEach(q=>{if(!q.answered&&q.opts&&q.opts.length&&!n){q.opts[0].pick();n++;}});return n;}""")
                 if not m: break
             pg.locator('#stage > div > div:first-child > div:last-child button').last.click(); pg.wait_for_timeout(100)
+    nxt = pg.locator('#stage > div > div:first-child > div:last-child button').last
+    ok(pg.evaluate("window.__v.dSec.qs.every(q=>!q.answered)"), 'booking answers start empty in a live visit')
+    nxt.click(); pg.wait_for_timeout(100); ok('From the booking form' in pg.inner_text('#stage') and 'Tap an answer for every question' in pg.inner_text('#stage'), 'Next is held until every booking question has an answer')
+    pg.click('button:has-text("Mark all as no")'); pg.wait_for_timeout(100)
+    sel = pg.evaluate("window.__wd.comp.state.sel"); ok(all(sel.get(k)==v for k,v in {'C1':'no','B6':'no','B4D1':'no','B2B':'none','C3':'no'}.items()) and 'A5' not in sel, 'Mark all as no sets the five yes-or-no items and leaves the email choice')
+    nxt.click(); pg.wait_for_timeout(100); ok('From the booking form' in pg.inner_text('#stage'), 'still held until the email choice is tapped')
+    pg.click('button:has-text("Print only")'); pg.wait_for_timeout(100); ok('Tap an answer for every question' not in pg.inner_text('#stage'), 'hint clears once all are answered')
     answer_all()
     pg.evaluate("(n)=>window.__wd.comp.setState(n)", MARIA); pg.wait_for_timeout(200)
     rec = pg.evaluate("window.__v.saveRec"); ok(rec is not None, 'rules produce an outcome once answers and results are in: %s' % (rec and rec['outcome']))

@@ -31,7 +31,7 @@ body{margin:0}
 <button type="button" onClick="{{dBack}}" style="font: inherit; font-size: 15px; font-weight: 600; min-height: 52px; padding: 0 24px; border-radius: 4px; border: 1px solid var(--line-strong); background: transparent; color: var(--ink); text-transform: uppercase; letter-spacing: 0.08em; cursor: pointer">Back</button>
 </sc-if>
 <sc-if value="{{dHasNext}}" hint-placeholder-val="{{true}}">
-<button type="button" onClick="{{dNext}}" style="font: inherit; font-size: 15px; font-weight: 700; min-height: 52px; padding: 0 26px; border-radius: 4px; border: 0; background: var(--cta); color: var(--on-cta); text-transform: uppercase; letter-spacing: 0.08em; cursor: pointer">{{dNextLabel}}</button>
+<button type="button" onClick="{{dNext}}" style="font: inherit; font-size: 15px; font-weight: 700; min-height: 52px; padding: 0 26px; border-radius: 4px; border: 0; background: var(--cta); color: var(--on-cta); text-transform: uppercase; letter-spacing: 0.08em; cursor: pointer; opacity: {{dNextOpacity}}">{{dNextLabel}}</button>
 </sc-if>
 </div>
 </div>
@@ -57,7 +57,11 @@ body{margin:0}
 </div>
 </sc-if>
 <sc-if value="{{live}}">
+<div style="display: flex; align-items: center; gap: 18px; flex-wrap: wrap">
 <p style="margin: 0; font-size: 17px; font-weight: 700">{{visitLine}}</p>
+<button type="button" onClick="{{bookAllNo}}" style="font: inherit; font-size: 14px; font-weight: 600; min-height: 44px; padding: 0 20px; border-radius: 4px; border: 1px solid var(--line-strong); background: transparent; color: var(--ink); text-transform: uppercase; letter-spacing: 0.08em; cursor: pointer">Mark all as no</button>
+<span style="font-size: 15px; color: var(--muted)">{{bookHint}}</span>
+</div>
 </sc-if>
 </sc-if>
 <div style="flex: 1 1 0; min-height: 0; overflow-y: auto">
